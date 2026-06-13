@@ -176,6 +176,54 @@ async function sendMessage() {
 function handleSSEEvent(type, data) {
     if (type === 'thinking') {
         // Already showing thinking indicator
+    } else if (type === 'tool_call') {
+        appendToolCall(data);
+    }
+}
+
+function appendToolCall(tc) {
+    const div = document.createElement('div');
+    div.className = 'message message-tool-call';
+    const icon = getToolIcon(tc.name);
+    const argsStr = tc.name === 'write_file'
+        ? tc.args.path
+        : tc.name === 'read_file'
+            ? tc.args.path
+            : tc.name === 'edit_file'
+                ? tc.args.path
+                : tc.name === 'list_files'
+                    ? (tc.args.path || '.')
+                    : tc.name === 'glob_files'
+                        ? tc.args.pattern
+                        : tc.name === 'grep_files'
+                            ? tc.args.pattern
+                            : tc.name === 'execute_python_code'
+                                ? '(code)'
+                                : JSON.stringify(tc.args);
+
+    const resultPreview = tc.result
+        ? `<div class="tool-result">${escapeHtml(tc.result.slice(0, 200))}${tc.result.length > 200 ? '...' : ''}</div>`
+        : '';
+
+    div.innerHTML = `
+        <div class="tool-call-content">
+            <span class="tool-call-icon">${icon}</span>
+            <span class="tool-call-name">${escapeHtml(tc.name)}</span>
+            <span class="tool-call-args">${escapeHtml(String(argsStr))}</span>
+            ${resultPreview}
+        </div>
+    `;
+    chatMessages.appendChild(div);
+    scrollToBottom();
+}
+
+function getToolIcon(name) {
+    switch (name) {
+        case 'write_file': return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+        case 'read_file': return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+        case 'edit_file': return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
+        case 'list_files': return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>';
+        default: return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>';
     }
 }
 
@@ -283,13 +331,33 @@ function updateSandbox(rawResponse, codeBlocks, filesChanged) {
         showCode();
     }
 
-    // Populate the code tab with any code blocks from the response
+    // Populate the code tab: prefer code blocks, otherwise fetch written files
     if (lastCodeBlocks.length > 0) {
         populateCodeView(lastCodeBlocks);
+    } else if (filesChanged.length > 0) {
+        fetchAndShowWrittenFiles(filesChanged);
     }
 
     // Always refresh files tab after agent turn
     loadWorkspaceFiles();
+}
+
+async function fetchAndShowWrittenFiles(filesChanged) {
+    const blocks = [];
+    for (const f of filesChanged) {
+        try {
+            const resp = await fetch(`${API_BASE}/api/workspace/files/${f}`);
+            if (resp.ok) {
+                const text = await resp.text();
+                const ext = f.split('.').pop() || 'text';
+                blocks.push({ language: ext, code: text, filename: f });
+            }
+        } catch (e) { /* skip */ }
+    }
+    if (blocks.length > 0) {
+        lastCodeBlocks = blocks;
+        populateCodeView(blocks);
+    }
 }
 
 function showPreview() {
@@ -330,9 +398,10 @@ function populateCodeView(codeBlocks) {
     for (const block of codeBlocks) {
         const blockDiv = document.createElement('div');
         blockDiv.className = 'sandbox-code-block';
+        const label = block.filename || block.language || 'python';
         blockDiv.innerHTML = `
             <div class="code-block-header">
-                <span>${block.language || 'python'}</span>
+                <span>${escapeHtml(label)}</span>
                 <span>${new Date().toLocaleTimeString()}</span>
             </div>
             <div class="code-block-content">

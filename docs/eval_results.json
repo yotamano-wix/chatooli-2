@@ -1,24 +1,178 @@
 [
   {
-    "test_id": "threejs_scene",
-    "test_name": "Test 2: Three.js 3D scene",
-    "engine": "claude",
+    "test_id": "p5_particles",
+    "test_name": "Test 1: p5.js particle system",
+    "engine": "ai-sdk",
     "model": null,
-    "elapsed_seconds": 12.51,
+    "elapsed_seconds": 7.62,
     "error": null,
     "metrics": {
-      "has_code_blocks": true,
-      "num_code_blocks": 1,
+      "has_code_blocks": false,
+      "num_code_blocks": 0,
       "has_html_block": true,
       "has_doctype": true,
       "has_script_tag": true,
       "has_cdn_import": true,
       "is_self_contained": true,
-      "response_length": 2990,
+      "response_length": 216,
       "used_tools": false
     },
     "has_previewable_html": true,
-    "html_preview": "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Rotating Wireframe Icosahedron</title>\n  <style>\n    body { \n      margin: 0; \n      overflow: hidden; \n      background: #0a0a0a; \n    }\n    canvas { \n      display: block; \n    }\n  </style>\n  <script type=\"importmap\">\n  {\n    \"imports\": {\n      \"three\": \"https://unpkg.com/three@0.170.0/build/three.module.js\",\n      \"three/addons/\": \"https://unpkg.com/three@0.",
-    "response_snippet": "```html\n<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Rotating Wireframe Icosahedron</title>\n  <style>\n    body { \n      margin: 0; \n      overflow: hidden; \n      background: #0a0a0a; \n    }\n    canvas { \n   "
+    "html_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Colorful Particles</title>\n    <script src=\"https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js\"></script>\n    <style>\n        body { margin: 0; overflow: hidden; }\n    </style>\n</head>\n<body>\n    <script>\n        let particles = [];\n\n        function setup() {\n            createCanvas(windowWidth, windowHeight);\n            background(10, ",
+    "response_snippet": "I created a self-contained HTML file named `particles.html` with a p5.js sketch. It features colorful particles that follow the mouse cursor on a dark background. You can open this file to see the interactive effect."
+  },
+  {
+    "test_id": "p5_particles",
+    "test_name": "Test 1: p5.js particle system",
+    "engine": "mastra",
+    "model": null,
+    "elapsed_seconds": 6.94,
+    "error": null,
+    "metrics": {
+      "has_code_blocks": false,
+      "num_code_blocks": 0,
+      "has_html_block": true,
+      "has_doctype": true,
+      "has_script_tag": true,
+      "has_cdn_import": true,
+      "is_self_contained": true,
+      "response_length": 227,
+      "used_tools": false
+    },
+    "has_previewable_html": true,
+    "html_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Colorful Particles</title>\n    <script src=\"https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js\"></script>\n    <style>\n        body { margin: 0; overflow: hidden; }\n    </style>\n</head>\n<body>\n    <script>\n        let particles = [];\n\n        function setup() {\n            createCanvas(windowWidth, windowHeight);\n            background('#0a",
+    "response_snippet": "The p5.js sketch with colorful particles following the mouse cursor is ready. You can view it by opening the `particles.html` file. The sketch uses a dark background and loads p5.js from a CDN. Enjoy the interactive experience!"
+  },
+  {
+    "test_id": "threejs_scene",
+    "test_name": "Test 2: Three.js 3D scene",
+    "engine": "ai-sdk",
+    "model": null,
+    "elapsed_seconds": 7.84,
+    "error": null,
+    "metrics": {
+      "has_code_blocks": false,
+      "num_code_blocks": 0,
+      "has_html_block": true,
+      "has_doctype": true,
+      "has_script_tag": true,
+      "has_cdn_import": true,
+      "is_self_contained": true,
+      "response_length": 201,
+      "used_tools": false
+    },
+    "has_previewable_html": true,
+    "html_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Three.js Icosahedron</title>\n    <style>\n        body { margin: 0; overflow: hidden; }\n        canvas { display: block; }\n    </style>\n    <script src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js\"></script>\n    <script src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/controls/OrbitControls.js\"></script>\n</head>\n<bo",
+    "response_snippet": "The Three.js scene with a rotating icosahedron and orbit controls has been created. You can view it by opening the `index.html` file. The file is self-contained and includes Three.js loaded from a CDN."
+  },
+  {
+    "test_id": "threejs_scene",
+    "test_name": "Test 2: Three.js 3D scene",
+    "engine": "mastra",
+    "model": null,
+    "elapsed_seconds": 6.26,
+    "error": null,
+    "metrics": {
+      "has_code_blocks": false,
+      "num_code_blocks": 0,
+      "has_html_block": true,
+      "has_doctype": true,
+      "has_script_tag": true,
+      "has_cdn_import": true,
+      "is_self_contained": true,
+      "response_length": 125,
+      "used_tools": false
+    },
+    "has_previewable_html": true,
+    "html_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Three.js Icosahedron</title>\n    <style>\n        body { margin: 0; overflow: hidden; }\n        canvas { display: block; }\n    </style>\n</head>\n<body>\n    <script src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js\"></script>\n    <script src=\"https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js\"></sc",
+    "response_snippet": "The Three.js scene with a rotating icosahedron and orbit controls has been created. You can view it in the `index.html` file."
+  },
+  {
+    "test_id": "glsl_shader",
+    "test_name": "Test 3: GLSL fragment shader",
+    "engine": "ai-sdk",
+    "model": null,
+    "elapsed_seconds": 16.61,
+    "error": null,
+    "metrics": {
+      "has_code_blocks": false,
+      "num_code_blocks": 0,
+      "has_html_block": true,
+      "has_doctype": true,
+      "has_script_tag": true,
+      "has_cdn_import": false,
+      "is_self_contained": true,
+      "response_length": 180,
+      "used_tools": false
+    },
+    "has_previewable_html": true,
+    "html_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Plasma Waves Shader</title>\n    <style>\n        body, html { margin: 0; height: 100%; overflow: hidden; }\n        canvas { display: block; }\n    </style>\n</head>\n<body>\n<canvas id=\"glcanvas\"></canvas>\n<script>\n    const canvas = document.getElementById('glcanvas');\n    const gl = canvas.getContext('webgl');\n\n    canvas.width = window.innerWidth;",
+    "response_snippet": "The fullscreen GLSL fragment shader rendering animated plasma waves has been created in the `plasma_shader.html` file. You can open this file in a web browser to see the animation."
+  },
+  {
+    "test_id": "glsl_shader",
+    "test_name": "Test 3: GLSL fragment shader",
+    "engine": "mastra",
+    "model": null,
+    "elapsed_seconds": 18.22,
+    "error": null,
+    "metrics": {
+      "has_code_blocks": false,
+      "num_code_blocks": 0,
+      "has_html_block": true,
+      "has_doctype": true,
+      "has_script_tag": true,
+      "has_cdn_import": false,
+      "is_self_contained": true,
+      "response_length": 167,
+      "used_tools": false
+    },
+    "has_previewable_html": true,
+    "html_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Plasma Waves Shader</title>\n    <style>\n        body, html { margin: 0; height: 100%; overflow: hidden; }\n        canvas { display: block; }\n    </style>\n</head>\n<body>\n<canvas id=\"glcanvas\"></canvas>\n<script>\n    const vertexShaderSource = `\n        attribute vec4 a_position;\n        void main() {\n            gl_Position = a_position;\n        }",
+    "response_snippet": "The fullscreen GLSL fragment shader for animated plasma waves has been created in the `plasma_shader.html` file. You can open this file to see the animation in action."
+  },
+  {
+    "test_id": "svg_animation",
+    "test_name": "Test 5: SVG text-on-path animation",
+    "engine": "ai-sdk",
+    "model": null,
+    "elapsed_seconds": 6.03,
+    "error": null,
+    "metrics": {
+      "has_code_blocks": false,
+      "num_code_blocks": 0,
+      "has_html_block": true,
+      "has_doctype": true,
+      "has_script_tag": false,
+      "has_cdn_import": false,
+      "is_self_contained": false,
+      "response_length": 205,
+      "used_tools": false
+    },
+    "has_previewable_html": true,
+    "html_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>SVG Text Orbit</title>\n    <style>\n        body {\n            margin: 0;\n            overflow: hidden;\n            background-color: #0a0a0a;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n        }\n        svg {\n            width: 80vw;\n            height: 80vh;\n      ",
+    "response_snippet": "The SVG animation with text following a curved path has been created. The text orbits in a loop with a light color on a dark background. You can view the animation by opening the `orbiting_text.html` file."
+  },
+  {
+    "test_id": "svg_animation",
+    "test_name": "Test 5: SVG text-on-path animation",
+    "engine": "mastra",
+    "model": null,
+    "elapsed_seconds": 6.89,
+    "error": null,
+    "metrics": {
+      "has_code_blocks": false,
+      "num_code_blocks": 0,
+      "has_html_block": true,
+      "has_doctype": true,
+      "has_script_tag": false,
+      "has_cdn_import": false,
+      "is_self_contained": false,
+      "response_length": 159,
+      "used_tools": false
+    },
+    "has_previewable_html": true,
+    "html_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>SVG Text Orbit</title>\n    <style>\n        body {\n            margin: 0;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            background-color: #0a0a0a;\n        }\n        svg {\n            width: 80vw;\n            height: 80vh;\n        }\n        text {\n           ",
+    "response_snippet": "The SVG animation with orbiting text has been created. You can view it in the `orbiting_text.html` file. The text follows a curved path and loops indefinitely."
   }
 ]

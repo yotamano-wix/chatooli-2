@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVG Text Orbit</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #0a0a0a;
+        }
+        svg {
+            width: 80vw;
+            height: 80vh;
+        }
+        text {
+            fill: #ffffff;
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+    <svg viewBox="0 0 100 100">
+        <path id="curve" d="M 10,50 A 40,40 0 1,1 90,50 A 40,40 0 1,1 10,50" fill="none" stroke="none"/>
+        <text>
+            <textPath href="#curve" startOffset="0%">
+                Orbiting Text Animation
+            </textPath>
+            <animate 
+                attributeName="startOffset" 
+                from="0%" 
+                to="100%" 
+                dur="10s" 
+                repeatCount="indefinite" />
+        </text>
+    </svg>
+</body>
+</html>

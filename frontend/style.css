@@ -729,6 +729,60 @@ body {
     padding: 1px 6px;
 }
 
+/* -- Tool call messages -- */
+.message-tool-call {
+    padding: 4px 16px;
+    display: flex;
+    align-items: flex-start;
+}
+
+.tool-call-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    max-width: 100%;
+}
+
+.tool-call-icon {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.7;
+}
+
+.tool-call-icon svg {
+    stroke: var(--accent);
+}
+
+.tool-call-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    color: var(--accent);
+}
+
+.tool-call-args {
+    font-family: 'JetBrains Mono', monospace;
+    opacity: 0.7;
+}
+
+.tool-result {
+    width: 100%;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    opacity: 0.5;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 60px;
+    overflow: hidden;
+    margin-top: 2px;
+}
+
 /* -- Utility -- */
 .hidden {
     display: none !important;

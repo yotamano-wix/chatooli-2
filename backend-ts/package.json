@@ -1,0 +1,29 @@
+{
+  "name": "chatooli-backend-ts",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "eval:framework": "cd ../.. && CHATOOLI_API=http://localhost:3002 python tests/test_framework_eval.py ai-sdk,mastra",
+    "eval:iteration": "cd ../.. && CHATOOLI_API=http://localhost:3002 python tests/test_iteration_eval.py ai-sdk,mastra",
+    "eval": "npm run eval:framework && npm run eval:iteration"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^1.0.0",
+    "@ai-sdk/google": "^1.0.0",
+    "@ai-sdk/openai": "^1.0.0",
+    "@hono/node-server": "^1.19.9",
+    "@mastra/core": "^1.4.0",
+    "ai": "^4.0.0",
+    "dotenv": "^17.3.1",
+    "hono": "^4.0.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

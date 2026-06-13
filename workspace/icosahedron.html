@@ -91,6 +91,16 @@
         const icosahedron = new THREE.Mesh(geometry, material);
         scene.add(icosahedron);
 
+        // Create smaller Torus Knot with wireframe material
+        const torusGeometry = new THREE.TorusKnotGeometry(0.4, 0.15, 64, 8);
+        const torusMaterial = new THREE.MeshBasicMaterial({
+            color: 0xff00ff,
+            wireframe: true,
+            wireframeLinewidth: 2
+        });
+        const torusKnot = new THREE.Mesh(torusGeometry, torusMaterial);
+        scene.add(torusKnot);
+
         // Add ambient lighting for better visibility
         const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
         scene.add(ambientLight);
@@ -102,6 +112,9 @@
 
         // Animation variables
         let rotationSpeed = 0.005;
+        let orbitAngle = 0;
+        const orbitRadius = 4;
+        const orbitSpeed = 0.02;
 
         // Animation loop
         function animate() {
@@ -110,6 +123,15 @@
             // Rotate the icosahedron
             icosahedron.rotation.x += rotationSpeed;
             icosahedron.rotation.y += rotationSpeed;
+
+            // Orbit the torus knot around the icosahedron
+            orbitAngle += orbitSpeed;
+            torusKnot.position.x = Math.cos(orbitAngle) * orbitRadius;
+            torusKnot.position.z = Math.sin(orbitAngle) * orbitRadius;
+            
+            // Rotate the torus knot itself
+            torusKnot.rotation.x += 0.01;
+            torusKnot.rotation.y += 0.015;
 
             // Update controls
             controls.update();

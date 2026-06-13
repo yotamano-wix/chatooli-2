@@ -5,16 +5,40 @@ and record quality metrics.
 Usage:
     cd /Users/yotamm/chatooli-2
     source .venv/bin/activate
-    python tests/test_framework_eval.py
+    python tests/test_framework_eval.py                    # Python backend (default :8000)
+    CHATOOLI_API=http://localhost:3002 python tests/test_framework_eval.py   # TS backend
+    CHATOOLI_API=http://localhost:3002 python tests/test_framework_eval.py ai-sdk,mastra  # TS engines only
 """
 
 import json
-import time
-import requests
+import os
 import re
 import sys
+import time
 
-API = "http://localhost:8000"
+import requests
+
+API = os.environ.get("CHATOOLI_API", os.environ.get("API", "http://localhost:8000"))
+
+
+def fetch_workspace_files(api_base: str, paths: list[str], workspace_path: str | None = None) -> list[tuple[str, str]]:
+    """Fetch contents of files from the workspace API. Returns list of (path, content)."""
+    out = []
+    for p in paths or []:
+        if not p or not p.strip():
+            continue
+        url = f"{api_base.rstrip('/')}/api/workspace/files/{p.strip().lstrip('/')}"
+        if workspace_path:
+            url += f"?workspace_path={requests.utils.quote(workspace_path)}"
+        try:
+            r = requests.get(url, timeout=5)
+            if r.status_code == 200:
+                out.append((p, r.text))
+            # else skip (404, etc.)
+        except Exception:
+            pass
+    return out
+
 
 # ── Test prompts ──────────────────────────────────────────────────────────
 TESTS = [
@@ -54,8 +78,9 @@ TESTS = [
 ]
 
 
-def check_html_quality(response_text: str, code_blocks: list) -> dict:
+def check_html_quality(response_text: str, code_blocks: list, file_contents: list[tuple[str, str]] | None = None) -> dict:
     """Analyze the response for creative-coding quality signals."""
+    file_contents = file_contents or []
     metrics = {
         "has_code_blocks": len(code_blocks) > 0,
         "num_code_blocks": len(code_blocks),
@@ -69,12 +94,16 @@ def check_html_quality(response_text: str, code_blocks: list) -> dict:
     }
 
     all_code = response_text
-    for block in code_blocks:
+    for block in code_blocks or []:
         code = block.get("code", "")
-        lang = block.get("language", "").lower()
+        lang = (block.get("language") or "").lower()
         if lang in ("html", "htm") or "<!DOCTYPE" in code or "<html" in code:
             metrics["has_html_block"] = True
         all_code += "\n" + code
+    for _path, content in file_contents:
+        if "<!DOCTYPE" in content or "<html" in content:
+            metrics["has_html_block"] = True
+        all_code += "\n" + content
 
     metrics["has_doctype"] = "<!DOCTYPE html" in all_code or "<!doctype html" in all_code.lower()
     metrics["has_script_tag"] = "<script" in all_code
@@ -91,13 +120,20 @@ def check_html_quality(response_text: str, code_blocks: list) -> dict:
     return metrics
 
 
-def extract_html_from_response(response_text: str, code_blocks: list) -> str | None:
-    """Try to pull out the full HTML for preview testing."""
-    for block in code_blocks:
+def extract_html_from_response(
+    response_text: str, code_blocks: list, file_contents: list[tuple[str, str]] | None = None
+) -> str | None:
+    """Try to pull out the full HTML for preview testing (code blocks first, then files)."""
+    for block in code_blocks or []:
         code = block.get("code", "")
         if "<!DOCTYPE html" in code or "<html" in code:
             return code
-    # Try raw response
+    for _path, content in file_contents or []:
+        if "<!DOCTYPE html" in content or "<html" in content:
+            match = re.search(r"(<!DOCTYPE html[\s\S]*?</html>)", content, re.IGNORECASE)
+            if match:
+                return match.group(1)
+            return content
     match = re.search(r"(<!DOCTYPE html[\s\S]*?</html>)", response_text, re.IGNORECASE)
     if match:
         return match.group(1)
@@ -124,14 +160,16 @@ def run_test(test: dict, engine: str, model: str | None = None) -> dict:
 
         response_text = data.get("response", "")
         code_blocks = data.get("code_blocks", [])
+        files_changed = data.get("files_changed", [])
+        file_contents = fetch_workspace_files(API, files_changed) if files_changed else []
         error = None
         if resp.status_code != 200:
             error = f"HTTP {resp.status_code}"
         elif response_text.startswith("Error:"):
             error = response_text[:200]
 
-        metrics = check_html_quality(response_text, code_blocks)
-        html = extract_html_from_response(response_text, code_blocks)
+        metrics = check_html_quality(response_text, code_blocks, file_contents)
+        html = extract_html_from_response(response_text, code_blocks, file_contents)
 
         print(f" {elapsed:.1f}s", end="")
         if error:

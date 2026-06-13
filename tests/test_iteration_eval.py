@@ -9,17 +9,39 @@ Each test runs 3 turns of conversation, checking:
 
 Usage:
     python tests/test_iteration_eval.py                     # all engines, default model
-    python tests/test_iteration_eval.py claude               # one engine
-    python tests/test_iteration_eval.py claude,langgraph     # specific engines
+    CHATOOLI_API=http://localhost:3002 python tests/test_iteration_eval.py   # TS backend (ai-sdk, mastra)
+    python tests/test_iteration_eval.py claude              # one engine
+    python tests/test_iteration_eval.py ai-sdk,mastra        # TS engines only
 """
 
 import json
+import os
 import re
 import sys
 import time
+
 import requests
 
-API = "http://localhost:8000"
+API = os.environ.get("CHATOOLI_API", os.environ.get("API", "http://localhost:8000"))
+
+
+def fetch_workspace_files(api_base: str, paths: list[str], workspace_path: str | None = None) -> list[tuple[str, str]]:
+    """Fetch contents of files from the workspace API. Returns list of (path, content)."""
+    out = []
+    for p in paths or []:
+        if not p or not p.strip():
+            continue
+        url = f"{api_base.rstrip('/')}/api/workspace/files/{p.strip().lstrip('/')}"
+        if workspace_path:
+            url += f"?workspace_path={requests.utils.quote(workspace_path)}"
+        try:
+            r = requests.get(url, timeout=5)
+            if r.status_code == 200:
+                out.append((p, r.text))
+        except Exception:
+            pass
+    return out
+
 
 # 3-turn creative coding conversation
 TURNS = [
@@ -28,7 +50,7 @@ TURNS = [
     "Add an UnrealBloomPass post-processing glow effect to the whole scene. Make it subtle but visible.",
 ]
 
-# Engines × models to test
+# Engines × models to test (Python backend: claude, langgraph, openai, crewai; TS backend: ai-sdk, mastra)
 ENGINE_MODELS = [
     ("claude", None, "Claude + Sonnet 4.5 (default)"),
     ("claude", "claude-opus-4-6", "Claude + Opus 4.6"),
@@ -36,15 +58,27 @@ ENGINE_MODELS = [
     ("langgraph", "claude-sonnet-4-5", "LangGraph + Sonnet 4.5"),
     ("openai", None, "OpenAI SDK + GPT 5.2 (default)"),
     ("crewai", None, "CrewAI + GPT (default)"),
+    ("ai-sdk", None, "AI SDK + default"),
+    ("ai-sdk", "gpt-4o", "AI SDK + GPT-4o"),
+    ("mastra", None, "Mastra + default"),
+    ("mastra", "anthropic/claude-sonnet-4-5", "Mastra + Claude Sonnet 4.5"),
 ]
 
 
-def extract_html(response_text: str, code_blocks: list) -> str | None:
-    """Pull out the HTML from code blocks or response."""
-    for block in code_blocks:
+def extract_html(
+    response_text: str, code_blocks: list, file_contents: list[tuple[str, str]] | None = None
+) -> str | None:
+    """Pull out the HTML from code blocks, written files, or response."""
+    for block in code_blocks or []:
         code = block.get("code", "")
         if "<!DOCTYPE" in code or "<html" in code:
             return code
+    for _path, content in file_contents or []:
+        if "<!DOCTYPE" in content or "<html" in content:
+            match = re.search(r"(<!DOCTYPE html[\s\S]*?</html>)", content, re.IGNORECASE)
+            if match:
+                return match.group(1)
+            return content
     match = re.search(r"(<!DOCTYPE html[\s\S]*?</html>)", response_text, re.IGNORECASE)
     if match:
         return match.group(1)
@@ -61,9 +95,14 @@ def count_overlap(html1: str, html2: str) -> float:
     return common / len(lines1)
 
 
-def check_builds_on_prev(turn_idx: int, code_blocks: list) -> bool:
+def check_builds_on_prev(
+    turn_idx: int, code_blocks: list, file_contents: list[tuple[str, str]] | None = None
+) -> bool:
     """Check if the code includes expected features from the prompt."""
-    all_code = " ".join(b.get("code", "") for b in code_blocks).lower()
+    parts = [b.get("code", "") for b in code_blocks or []]
+    for _path, content in file_contents or []:
+        parts.append(content)
+    all_code = " ".join(parts).lower()
     if turn_idx == 1:
         # Should have both icosahedron AND torus
         return "torusknot" in all_code or "torus" in all_code
@@ -121,6 +160,8 @@ def run_iteration_test(engine: str, model: str | None, label: str) -> dict:
 
         response_text = data.get("response", "")
         code_blocks = data.get("code_blocks", [])
+        files_changed = data.get("files_changed", [])
+        file_contents = fetch_workspace_files(API, files_changed) if files_changed else []
 
         if response_text.startswith("Error:"):
             print(f"    ERROR: {response_text[:120]}")
@@ -131,11 +172,11 @@ def run_iteration_test(engine: str, model: str | None, label: str) -> dict:
             })
             break
 
-        html = extract_html(response_text, code_blocks)
+        html = extract_html(response_text, code_blocks, file_contents)
         has_html = html is not None
         html_lines = len(html.split("\n")) if html else 0
         html_chars = len(html) if html else 0
-        builds = check_builds_on_prev(i, code_blocks) if i > 0 else True
+        builds = check_builds_on_prev(i, code_blocks, file_contents) if i > 0 else True
 
         overlap = 0.0
         if prev_html and html:
